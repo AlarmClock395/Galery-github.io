@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <link rel="shortcut icon" href="Galery.png" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border: #e5e7eb;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #8b5cf6 100%);
+            --whatsapp: #25D366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; }
+
+        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; }
+
+        /* --- Navbar --- */
+        .navbar {
+            background: var(--bg-card); box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50;
+        }
+        .brand { font-size: 1.5rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-actions { display: flex; align-items: center; gap: 20px; }
+
+        /* --- Profile & Dropdown --- */
+        .profile-container { position: relative; cursor: pointer; }
+        .nav-avatar {
+            width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--primary); transition: transform 0.2s;
+        }
+        .nav-avatar:hover { transform: scale(1.05); border-color: var(--primary-hover); }
+
+        .dropdown-menu {
+            position: absolute; top: 120%; right: 0; width: 260px;
+            background: white; border-radius: 12px; padding: 10px;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            display: none; flex-direction: column; gap: 10px; z-index: 100;
+            animation: slideDown 0.2s ease;
+        }
+        .dropdown-menu.active { display: flex; }
+        .user-info-box {
+            padding: 10px; border-bottom: 1px solid var(--border); margin-bottom: 5px; text-align: center;
+        }
+        .user-name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+        .user-email { font-size: 0.8rem; color: var(--text-muted); word-break: break-all; }
+        .menu-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 8px; cursor: pointer;
+            text-decoration: none; font-size: 0.95rem; font-weight: 500; color: var(--text-main);
+            transition: background 0.2s;
+        }
+        .menu-item:hover { background: #f3f4f6; }
+        .menu-item.whatsapp { color: var(--whatsapp); }
+        .menu-item.whatsapp:hover { background: #dcfce7; }
+        .menu-item.logout { color: var(--danger); }
+        .menu-item.logout:hover { background: #fee2e2; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Layout --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 30px 20px; width: 100%; }
+
+        /* --- Auth Screen --- */
+        .auth-wrapper { display: flex; justify-content: center; align-items: center; min-height: 80vh; }
+        .auth-card {
+            background: var(--bg-card); padding: 40px; border-radius: 20px; width: 100%; max-width: 400px;
+            text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+        }
+        .google-btn {
+            background: white; color: #333; border: 1px solid var(--border); width: 100%; padding: 12px;
+            border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px;
+        }
+        .google-btn:hover { background: #f9fafb; }
+
+        /* --- Dashboard --- */
+        .dashboard { display: none; }
+        .hero-section {
+            background: var(--bg-card); padding: 30px; border-radius: 20px; margin-bottom: 40px;
+            box-shadow: var(--shadow-md); text-align: center; border: 1px solid var(--border);
+        }
+        .upload-area {
+            margin-top: 20px; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto;
+            border: 2px dashed var(--border); padding: 40px; border-radius: 16px; cursor: pointer; background: #f9fafb;
+        }
+        .upload-area:hover { border-color: var(--primary); background: #eef2ff; }
+        .upload-btn {
+            background: var(--gradient); color: white; border: none; padding: 12px 30px; border-radius: 50px;
+            font-weight: 600; cursor: pointer; margin-top: 15px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        .progress-wrapper { width: 100%; background: #e5e7eb; height: 8px; border-radius: 4px; margin-top: 20px; overflow: hidden; display: none; }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+
+        /* --- Gallery Grid --- */
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;
+        }
+        .img-card {
+            background: var(--bg-card); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-md);
+            transition: all 0.3s ease; position: relative; border: 1px solid var(--border); cursor: pointer;
+        }
+        .img-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .img-card img { width: 100%; height: 250px; object-fit: cover; display: block; transition: transform 0.5s; }
+        .card-overlay {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            padding: 12px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-top: 1px solid var(--border);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        .img-card:hover .card-overlay { transform: translateY(0); }
+        .action-btn-group { display: flex; gap: 8px; }
+        .btn-action {
+            border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
+            display: flex; align-items: center; gap: 5px; font-weight: 600; transition: 0.2s;
+        }
+        .btn-edit { background: #e0e7ff; color: var(--primary); }
+        .btn-edit:hover { background: var(--primary); color: white; }
+        .btn-delete { background: #fee2e2; color: var(--danger); }
+        .btn-delete:hover { background: var(--danger); color: white; }
+
+        /* --- EDITOR MODAL --- */
+        .editor-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .editor-modal.active { display: flex; animation: fadeIn 0.3s; }
+        .editor-content {
+            background: var(--bg-card); width: 90%; max-width: 900px; height: 85vh;
+            border-radius: 20px; display: flex; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+        }
+        .editor-preview {
+            flex: 2; background: #e5e5e5; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+            background-image: linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                              linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+        }
+        #preview-img {
+            max-width: 90%; max-height: 90%;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .editor-controls {
+            flex: 1; padding: 30px; border-left: 1px solid var(--border); display: flex; flex-direction: column; gap: 25px;
+            background: var(--bg-card); overflow-y: auto;
+        }
+        .control-group h3 { margin-bottom: 10px; font-size: 1.1rem; color: var(--text-main); }
+        input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+        .color-palette { display: flex; gap: 10px; flex-wrap: wrap; }
+        .color-circle {
+            width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        .color-circle:hover { transform: scale(1.1); }
+        .color-circle.active { border-color: var(--text-main); transform: scale(1.1); }
+        .editor-actions { margin-top: auto; display: flex; gap: 15px; }
+        .btn-save {
+            flex: 1; background: var(--gradient); color: white; border: none; padding: 12px;
+            border-radius: 8px; font-weight: 600; cursor: pointer;
+        }
+        .btn-cancel {
+            flex: 1; background: #f3f4f6; color: var(--text-main); border: 1px solid var(--border);
+            padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer;
+        }
+
+        /* --- Toast --- */
+        #toast-box { position: fixed; top: 20px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast {
+            background: var(--bg-card); color: var(--text-main); padding: 15px 25px; border-radius: 10px;
+            box-shadow: var(--shadow-lg); border-left: 5px solid var(--primary); display: flex; align-items: center; gap: 10px;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- Blocked Message UI --- */
+        .blocked-wrapper {
+            display: none; justify-content: center; align-items: center; min-height: 80vh; flex-direction: column; text-align: center;
+        }
+        .blocked-card {
+            background: white; padding: 40px; border-radius: 20px; max-width: 500px;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+        }
+        .blocked-icon {
+            font-size: 4rem; color: var(--danger); margin-bottom: 20px;
+        }
+        .blocked-msg-box {
+            background: #fee2e2; padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid var(--danger);
+        }
+        .blocked-msg-box h4 { color: #991b1b; margin-bottom: 5px; }
+        .blocked-msg-box p { color: #7f1d1d; font-size: 0.9rem; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand"><i class="ri-edit-circle-line"></i> <span>এডিট গ্যালারি</span></div>
+        
+        <div class="nav-actions">
+            <!-- ইউজার প্রোফাইল এরিয়া -->
+            <div class="profile-container" id="profile-container">
+                <img id="nav-avatar" src="" class="nav-avatar" alt="Profile" style="display:none;">
+                
+                <!-- ড্রপডাউন পোর্টাল -->
+                <div class="dropdown-menu" id="user-dropdown">
+                    <div class="user-info-box">
+                        <div id="dropdown-name" class="user-name">User Name</div>
+                        <div id="dropdown-email" class="user-email">user@example.com</div>
+                    </div>
+                    
+                    <a id="whatsapp-link" href="#" target="_blank" class="menu-item whatsapp">
+                        <i class="ri-whatsapp-line"></i> হোয়াটসঅ্যাপ এ যান
+                    </a>
+                    
+                    <div class="menu-item logout" onclick="toggleAuth()">
+                        <i class="ri-logout-box-line"></i> লগ আউট
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Auth -->
+        <div id="auth-section" class="auth-wrapper">
+            <div class="auth-card">
+                <i class="ri-shield-keyhole-line" style="font-size: 3rem; color: var(--primary);"></i>
+                <h2>লগ ইন করুন</h2>
+                <p style="color: var(--text-muted); margin: 15px 0;">ছবি এডিট করতে গুগল অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p>
+                <button class="google-btn" onclick="handleGoogleLogin()">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="G">
+                    Google দিয়ে সাইন ইন
+                </button>
+            </div>
+        </div>
+
+        <!-- Blocked Message Section (আগে এটি ছিল না) -->
+        <div id="blocked-section" class="blocked-wrapper">
+            <div class="blocked-card">
+                <i class="ri-user-forbid-line blocked-icon"></i>
+                <h2>অ্যাকাউন্ট সাসপেন্ড</h2>
+                <p style="color: var(--text-muted);">আপনার অ্যাকাউন্টটি অ্যাডমিন দ্বারা সাময়িকভাবে বন্ধ করা হয়েছে।</p>
+                
+                <div class="blocked-msg-box">
+                    <h4>কারণ:</h4>
+                    <p id="blocked-reason-text">কোনো কারণ দেওয়া হয়নি।</p>
+                </div>
+
+                <button class="btn-action logout" style="width: 100%; justify-content: center; background: #f3f4f6;" onclick="toggleAuth()">
+                    লগ আউট করুন
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard-section" class="dashboard">
+            <!-- Upload -->
+            <div class="hero-section">
+                <h2>নতুন ছবি আপলোড</h2>
+                <div class="upload-area" id="drop-zone">
+                    <i class="ri-image-add-line" style="font-size: 2.5rem; color: var(--primary);"></i>
+                    <p id="file-label">ক্লিক বা ড্র্যাগ করুন</p>
+                    <input type="file" id="file-input" hidden accept="image/*">
+                    <button class="upload-btn" id="upload-trigger"><i class="ri-upload-cloud-line"></i> আপলোড</button>
+                    <div class="progress-wrapper" id="progress-wrapper"><div class="progress-fill" id="progress-bar"></div></div>
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            <div class="grid" id="gallery-grid">
+                <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">ছবি নেই</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- EDITOR MODAL --- -->
+    <div id="editor-modal" class="editor-modal">
+        <div class="editor-content">
+            <div class="editor-preview" id="editor-preview-bg">
+                <img id="preview-img" src="" alt="Preview">
+            </div>
+
+            <div class="editor-controls">
+                <h2>ছবি এডিট করুন</h2>
+                
+                <!-- Size Control -->
+                <div class="control-group">
+                    <h3>সাইজ (জুম)</h3>
+                    <input type="range" id="scale-slider" min="0.5" max="2" step="0.1" value="1">
+                </div>
+
+                <!-- Background Color -->
+                <div class="control-group">
+                    <h3>ব্যাকগ্রাউন্ড কালার</h3>
+                    <div class="color-palette">
+                        <div class="color-circle active" style="background: #e5e5e5;" onclick="setBgColor('transparent', this)" title="ডিফল্ট"></div>
+                        <div class="color-circle" style="background: #ffffff;" onclick="setBgColor('#ffffff', this)" title="সাদা"></div>
+                        <div class="color-circle" style="background: #000000;" onclick="setBgColor('#000000', this)" title="কালো"></div>
+                        <div class="color-circle" style="background: #ef4444;" onclick="setBgColor('#ef4444', this)" title="লাল"></div>
+                        <div class="color-circle" style="background: #10b981;" onclick="setBgColor('#10b981', this)" title="সবুজ"></div>
+                        <div class="color-circle" style="background: #3b82f6;" onclick="setBgColor('#3b82f6', this)" title="নীল"></div>
+                        <div class="color-circle" style="background: #f59e0b;" onclick="setBgColor('#f59e0b', this)" title="হলুদ"></div>
+                        <div class="color-circle" style="background: #8b5cf6;" onclick="setBgColor('#8b5cf6', this)" title="বেগুনি"></div>
+                    </div>
+                </div>
+
+                <div class="editor-actions">
+                    <button class="btn-cancel" onclick="closeEditor()">বন্ধ করুন</button>
+                    <button class="btn-save" onclick="saveEdit()">সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box"></div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyA3NHumlAT-Dg8k7PHt4athe7WH2SaCdwI",
+  authDomain: "galery-9cdbd.firebaseapp.com",
+  databaseURL: "https://galery-9cdbd-default-rtdb.firebaseio.com",
+  projectId: "galery-9cdbd",
+  storageBucket: "galery-9cdbd.firebasestorage.app",
+  messagingSenderId: "587458617949",
+  appId: "1:587458617949:web:991cf03c0f34cf6c8ea3b4",
+  measurementId: "G-LWTX8X210C"
+};
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let currentUser = null;
+        let currentEditingKey = null;
+        let originalImageSrc = null;
+        let selectedBgColor = 'transparent';
+
+        // --- Auth & Profile Logic ---
+        auth.onAuthStateChanged(user => {
+            const profileContainer = document.getElementById('profile-container');
+            const navAvatar = document.getElementById('nav-avatar');
+            const dropdownName = document.getElementById('dropdown-name');
+            const dropdownEmail = document.getElementById('dropdown-email');
+            
+            if (user) {
+                currentUser = user;
+                document.getElementById('auth-section').style.display = 'none';
+                
+                // প্রোফাইল সেটআপ
+                navAvatar.src = user.photoURL || `https://ui-avatars.com/api/?name=${user.displayName}&background=random`;
+                navAvatar.style.display = 'block';
+                
+                dropdownName.innerText = user.displayName;
+                dropdownEmail.innerText = user.email;
+
+                // --- নতুন: ব্লক চেক করা ---
+                db.ref(`blocked_users/${user.uid}`).once('value').then(snap => {
+                    const blockData = snap.val();
+                    if (blockData) {
+                        // ইউজার ব্লক আছে
+                        document.getElementById('dashboard-section').style.display = 'none';
+                        document.getElementById('blocked-section').style.display = 'flex';
+                        document.getElementById('blocked-reason-text').innerText = blockData.reason || "কোনো নির্দিষ্ট কারণ দেওয়া হয়নি।";
+                    } else {
+                        // ইউজার একটিভ
+                        document.getElementById('dashboard-section').style.display = 'block';
+                        document.getElementById('blocked-section').style.display = 'none';
+                        loadGallery(user.uid);
+                    }
+                    loadAdminSettings(); // হোয়াটসঅ্যাপ লিংক লোড করা
+                });
+
+            } else {
+                currentUser = null;
+                document.getElementById('auth-section').style.display = 'flex';
+                document.getElementById('dashboard-section').style.display = 'none';
+                document.getElementById('blocked-section').style.display = 'none';
+                navAvatar.style.display = 'none';
+                document.getElementById('user-dropdown').classList.remove('active');
+            }
+        });
+
+        // প্রোফাইল ক্লিকে ড্রপডাউন টগল
+        document.getElementById('profile-container').onclick = function(e) {
+            e.stopPropagation();
+            document.getElementById('user-dropdown').classList.toggle('active');
+        }
+
+        // বাইরে ক্লিক করলে ড্রপডাউন বন্ধ হবে
+        document.onclick = function() {
+            document.getElementById('user-dropdown').classList.remove('active');
+        }
+
+        // --- Settings Logic (Remote Only) ---
+        function loadAdminSettings() {
+            db.ref('settings/whatsapp_link').on('value', snap => {
+                const link = snap.val();
+                if (link) {
+                    document.getElementById('whatsapp-link').href = link;
+                } else {
+                    document.getElementById('whatsapp-link').href = "https://wa.me/";
+                }
+            });
+        }
+
+        function handleGoogleLogin() {
+            auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(() => showToast("লগ ইন সফল!", "success"));
+        }
+        function toggleAuth() { currentUser ? auth.signOut() : handleGoogleLogin(); }
+
+        // --- Upload Logic ---
+        const fileInput = document.getElementById('file-input');
+        document.getElementById('upload-trigger').onclick = () => fileInput.click();
+        document.getElementById('drop-zone').onclick = (e) => { if(e.target.id !== 'upload-trigger') fileInput.click(); };
+        
+        const dropZone = document.getElementById('drop-zone');
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--primary)'; });
+        dropZone.addEventListener('dragleave', (e) => { e.preventDefault(); dropZone.style.borderColor = 'var(--border)'; });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.style.borderColor = 'var(--border)';
+            if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+
+        fileInput.onchange = (e) => { if(e.target.files.length) handleFile(e.target.files[0]); };
+
+        function handleFile(file) {
+            if(!file.type.startsWith('image/')) { showToast('শুধুমাত্র ছবি আপলোড করুন', 'error'); return; }
+            document.getElementById('file-label').innerText = file.name;
+            document.getElementById('progress-wrapper').style.display = 'block';
+            document.getElementById('progress-bar').style.width = '0%';
+
+            const reader = new FileReader();
+            reader.onprogress = (e) => { document.getElementById('progress-bar').style.width = (e.loaded/e.total*100)+'%'; };
+            reader.onload = () => {
+                db.ref('system_gallery/' + currentUser.uid).push({
+                    url: reader.result,
+                    timestamp: Date.now(),
+                    name: file.name
+                }).then(() => {
+                    showToast('আপলোড সফল!', 'success');
+                    setTimeout(() => {
+                        document.getElementById('progress-wrapper').style.display = 'none';
+                        document.getElementById('file-label').innerText = 'ক্লিক বা ড্র্যাগ করুন';
+                        fileInput.value = '';
+                    }, 1500);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Gallery & Editor Logic ---
+        function loadGallery(uid) {
+            db.ref('system_gallery/' + uid).on('value', snap => {
+                const grid = document.getElementById('gallery-grid');
+                grid.innerHTML = '';
+                const data = snap.val();
+                if(!data) { grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#6b7280">ছবি নেই</div>'; return; }
+
+                Object.entries(data).reverse().forEach(([key, val]) => {
+                    const card = document.createElement('div');
+                    card.className = 'img-card';
+                    card.innerHTML = `
+                        <img src="${val.url}">
+                        <div class="card-overlay">
+                            <small style="color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;">${val.name}</small>
+                            <div class="action-btn-group">
+                                <button class="btn-action btn-edit" onclick="openEditor('${key}', '${val.url}', event)">
+                                    <i class="ri-edit-2-line"></i> এডিট
+                                </button>
+                                <button class="btn-action btn-delete" onclick="deleteImg('${key}', event)">
+                                    <i class="ri-delete-bin-line"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+            });
+        }
+
+        function deleteImg(key, e) {
+            e.stopPropagation();
+            if(confirm('ডিলিট করবেন?')) {
+                db.ref(`system_gallery/${currentUser.uid}/${key}`).remove().then(() => showToast('ডিলিট হয়েছে', 'success'));
+            }
+        }
+
+        // --- EDITOR FUNCTIONS ---
+        const previewImg = document.getElementById('preview-img');
+        const editorModal = document.getElementById('editor-modal');
+        const scaleSlider = document.getElementById('scale-slider');
+        const previewBg = document.getElementById('editor-preview-bg');
+
+        function openEditor(key, url, event) {
+            event.stopPropagation();
+            currentEditingKey = key;
+            originalImageSrc = url;
+            
+            previewImg.src = url;
+            scaleSlider.value = 1;
+            previewImg.style.transform = 'scale(1)';
+            selectedBgColor = 'transparent';
+            setBgColor('transparent', document.querySelector('.color-circle'));
+
+            editorModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEditor() {
+            editorModal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        scaleSlider.oninput = function() {
+            previewImg.style.transform = `scale(${this.value})`;
+        }
+
+        function setBgColor(color, element) {
+            document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+            
+            selectedBgColor = color;
+
+            if(color === 'transparent') {
+                previewBg.style.backgroundImage = `
+                    linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                    linear-gradient(-45deg, #ccc 25%, transparent 25%), 
+                    linear-gradient(45deg, transparent 75%, #ccc 75%), 
+                    linear-gradient(-45deg, transparent 75%, #ccc 75%)
+                `;
+                previewBg.style.backgroundSize = '20px 20px';
+                previewBg.style.backgroundColor = '#e5e5e5';
+            } else {
+                previewBg.style.backgroundImage = 'none';
+                previewBg.style.backgroundColor = color;
+            }
+        }
+
+        // --- SAVE LOGIC ---
+        function saveEdit() {
+            const scale = scaleSlider.value;
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            img.src = originalImageSrc;
+
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+
+                if (selectedBgColor === 'transparent') {
+                    const checkerSize = 20;
+                    for (let y = 0; y < canvas.height; y += checkerSize) {
+                        for (let x = 0; x < canvas.width; x += checkerSize) {
+                            ctx.fillStyle = ((x / checkerSize + y / checkerSize) % 2 === 0) ? '#ccc' : '#e5e5e5';
+                            ctx.fillRect(x, y, checkerSize, checkerSize);
+                        }
+                    }
+                } else {
+                    ctx.fillStyle = selectedBgColor;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                const newWidth = canvas.width * scale;
+                const newHeight = canvas.height * scale;
+                const offsetX = (canvas.width - newWidth) / 2;
+                const offsetY = (canvas.height - newHeight) / 2;
+
+                ctx.drawImage(img, offsetX, offsetY, newWidth, newHeight);
+
+                const newDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+                db.ref(`system_gallery/${currentUser.uid}/${currentEditingKey}`).update({
+                    url: newDataUrl
+                }).then(() => {
+                    showToast('এডিট সেভ হয়েছে!', 'success');
+                    closeEditor();
+                }).catch(err => {
+                    showToast('সেভ করতে সমস্যা হয়েছে', 'error');
+                    console.error(err);
+                });
+            };
+        }
+
+        function showToast(msg, type='success') {
+            const box = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            toast.className = `toast`;
+            const icon = type === 'success' ? '<i class="ri-checkbox-circle-line" style="color:#10b981"></i>' : '<i class="ri-error-warning-line" style="color:#ef4444"></i>';
+            toast.innerHTML = `${icon} <span>${msg}</span>`;
+            box.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideIn 0.3s reverse forwards'; setTimeout(()=>toast.remove(),300); }, 3000);
+        }
+    </script>
+</body>
+</html>
